@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Newspaper Front Page</title>
+<style>
+@font-face{font-family:"LedgerDisplay";src:url("fonts/anton.woff2") format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:"LedgerSerif";src:url("fonts/serif400.woff2") format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:"LedgerSerif";src:url("fonts/serif600.woff2") format("woff2");font-weight:600;font-display:block}
+:root{
+  --ink:#0E0E0A; --ink-soft:#1B1B15; --paper:#F7F5F0; --edge:#E4E1D8;
+  --display:"LedgerDisplay","Anton","Oswald","Arial Narrow",Impact,sans-serif;
+  --serif:"LedgerSerif","Source Serif 4",Georgia,"Times New Roman",serif;
+  --sans:Arial,"Helvetica Neue",Helvetica,sans-serif;
+  --gut:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{width:1200px;height:1600px;background:radial-gradient(circle at 50% 36%,#A9AAAD 0%,#909195 52%,#83848A 100%);
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+  -webkit-font-smoothing:antialiased}
+.paper{width:912px;background:var(--paper);padding:46px 44px 54px;
+  box-shadow:0 22px 55px rgba(0,0,0,.24),0 2px 6px rgba(0,0,0,.14);
+  border:1px solid var(--edge)}
+.rule-t{height:6px;background:var(--ink)}
+.mast{font-family:var(--display);color:var(--ink);text-align:center;line-height:.82;
+  letter-spacing:0;padding:9px 0 7px;white-space:nowrap}
+.rule-s{height:3px;background:var(--ink)}
+.dateline{display:flex;justify-content:space-between;font-family:var(--sans);font-size:10px;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);padding:9px 0 11px}
+.head{font-family:var(--display);color:var(--ink);line-height:1.02;letter-spacing:-.002em;padding:4px 0 8px}
+.deck{font-family:var(--serif);font-style:italic;font-size:15px;line-height:22px;color:#2C2C24;
+  padding-bottom:14px;max-width:690px}
+.gallery{display:grid;gap:var(--gut)}
+figure{margin:0}
+.ph{position:relative;overflow:hidden;background:#8B8A84}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;
+  filter:grayscale(1) contrast(1.14) brightness(.98)}.ph::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(circle,rgba(0,0,0,.62) .8px,transparent .95px);
+  background-size:3px 3px;mix-blend-mode:multiply;opacity:.3}
+figcaption{font-family:var(--sans);font-size:9px;line-height:13px;font-weight:700;
+  color:var(--ink-soft);padding-top:5px}
+figure{display:flex;flex-direction:column}
+figure .ph{flex:1}
+.g1{grid-template-columns:1fr}
+.g1 figure{height:610px}
+.g2{grid-template-columns:610px 198px}
+.g2 figure{height:550px}
+.g3{grid-template-columns:520px 288px;align-items:start}
+.g3 .main{height:550px}
+.g3 .side{display:grid;grid-template-rows:267px 267px;gap:var(--gut)}
+.g3 .side figure{height:267px}
+.g4{grid-template-columns:repeat(3,264px)}
+.g4 .lead{grid-column:span 3;height:270px}
+.g4 .sm{height:240px}
+.body{font-family:var(--serif);font-size:11px;line-height:17px;color:var(--ink);
+  text-align:justify;hyphens:auto;column-gap:var(--gut);padding-top:14px}
+.body.two{column-count:2}
+.body.one{column-count:1;max-width:610px}
+.body p{margin:0 0 7px}
+.briefs{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gut);
+  border-top:1px solid var(--ink);padding-top:9px;margin-top:16px}
+.brief h3{font-family:var(--display);font-size:15px;line-height:1.1;margin:0 0 4px;color:var(--ink)}
+.brief p{font-family:var(--serif);font-size:9px;line-height:13px;margin:0;text-align:justify;color:#242420}
+</style>
+</head>
+<body>
+<div class="paper" id="paper">
+  <div class="rule-t"></div>
+  <div class="mast" id="mast"></div>
+  <div class="rule-s"></div>
+  <div class="dateline" id="dateline"></div>
+  <div class="head" id="head"></div>
+  <div class="deck" id="deck"></div>
+  <div class="gallery" id="gallery"></div>
+  <div class="body" id="body"></div>
+  <div class="briefs" id="briefs"></div>
+</div>
+<script id="payload" type="application/json">__PAYLOAD__</script>
+<script>
+(function(){
+  var D = JSON.parse(document.getElementById('payload').textContent);
+  var n = D.photos.length;
+
+  var m = D.masthead || 'THE LEDGER';
+  var mast = document.getElementById('mast');
+  mast.textContent = m;
+  mast.style.fontSize = '150px';
+  function fitMast() {
+    var avail = mast.clientWidth;
+    var lo = 40, hi = 220;
+    while (hi - lo > 1) {
+      var mid = (lo + hi) >> 1;
+      mast.style.fontSize = mid + 'px';
+      if (mast.scrollWidth <= avail) { lo = mid; } else { hi = mid; }
+    }
+    mast.style.fontSize = lo + 'px';
+  }
+
+  var dl = document.getElementById('dateline');
+  dl.innerHTML = '<span>' + D.dateline[0] + '</span><span>' + D.dateline[1] + '</span><span>' + D.dateline[2] + '</span>';
+
+  var head = document.getElementById('head');
+  head.textContent = D.headline;
+  var hs = D.headSize || (n === 1 ? 56 : 48);
+  if (D.headline.length > 42) hs = Math.min(hs, 42);
+  head.style.fontSize = hs + 'px';
+
+  var deck = document.getElementById('deck');
+  if (D.deck) { deck.textContent = D.deck; } else { deck.style.display = 'none'; }
+
+  function shot(p, cls) {
+    var fig = document.createElement('figure');
+    if (cls) fig.className = cls;
+    var ph = document.createElement('div'); ph.className = 'ph';
+    var img = document.createElement('img'); img.src = p.src; img.alt = '';
+    if (p.position) { img.style.objectPosition = p.position; }
+    ph.appendChild(img); fig.appendChild(ph);
+    if (p.caption) {
+      var c = document.createElement('figcaption'); c.textContent = p.caption; fig.appendChild(c);
+    }
+    return fig;
+  }
+
+  var g = document.getElementById('gallery');
+  g.className = 'gallery g' + n;
+  if (n === 1) {
+    g.appendChild(shot(D.photos[0]));
+  } else if (n === 2) {
+    g.appendChild(shot(D.photos[0]));
+    g.appendChild(shot(D.photos[1]));
+  } else if (n === 3) {
+    g.appendChild(shot(D.photos[0], 'main'));
+    var side = document.createElement('div'); side.className = 'side';
+    side.appendChild(shot(D.photos[1]));
+    side.appendChild(shot(D.photos[2]));
+    g.appendChild(side);
+  } else {
+    g.appendChild(shot(D.photos[0], 'lead'));
+    for (var i = 1; i < 4; i++) g.appendChild(shot(D.photos[i], 'sm'));
+  }
+
+  var body = document.getElementById('body');
+  if (D.body && D.body.length) {
+    body.className = 'body ' + (D.body.length === 1 ? 'one' : 'two');
+    body.innerHTML = D.body.map(function(t){ return '<p>' + t + '</p>'; }).join('');
+  } else { body.style.display = 'none'; }
+
+  var br = document.getElementById('briefs');
+  if (D.briefs && D.briefs.length) {
+    br.className = 'briefs';
+    br.style.gridTemplateColumns = 'repeat(' + D.briefs.length + ',1fr)';
+    br.innerHTML = D.briefs.map(function(b){
+      return '<div class="brief"><h3>' + b.headline + '</h3><p>' + b.text + '</p></div>';
+    }).join('');
+  } else { br.style.display = 'none'; }
+
+  document.fonts.ready.then(function(){
+    fitMast();
+    document.documentElement.setAttribute('data-ready', '1');
+  });
+})();
+</script>
+</body>
+</html>

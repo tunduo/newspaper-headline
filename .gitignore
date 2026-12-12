@@ -1,0 +1,11 @@
+# 系统与编辑器产物
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 渲染临时目录与日志
+**/.work/
+*.log
+
+# 依赖目录（本项目无 npm 依赖，防御性忽略）
+node_modules/

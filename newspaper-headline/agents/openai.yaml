@@ -1,0 +1,7 @@
+interface:
+  display_name: "Newspaper Headline"
+  short_description: "Turn photos into a black-and-white newspaper front page"
+  brand_color: "#0E0E0A"
+  default_prompt: "Use $newspaper-headline to put these photos on a newspaper front page."
+policy:
+  allow_implicit_invocation: true
