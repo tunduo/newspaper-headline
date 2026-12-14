@@ -101,9 +101,10 @@ figure .ph{flex:1}
   dl.innerHTML = '<span>' + D.dateline[0] + '</span><span>' + D.dateline[1] + '</span><span>' + D.dateline[2] + '</span>';
 
   var head = document.getElementById('head');
-  head.textContent = D.headline;
+  var headText = String(D.headline || '');
+  head.textContent = headText;
   var hs = D.headSize || (n === 1 ? 56 : 48);
-  if (D.headline.length > 42) hs = Math.min(hs, 42);
+  if (headText.length > 42) hs = Math.min(hs, 42);
   head.style.fontSize = hs + 'px';
 
   var deck = document.getElementById('deck');

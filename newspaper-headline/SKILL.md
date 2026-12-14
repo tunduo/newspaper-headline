@@ -1,7 +1,7 @@
 ---
 name: newspaper-headline
 display_name: "Newspaper Headline"
-version: "1.1.0"
+version: "1.2.0"
 description: Turn user photos into a black-and-white broadsheet newspaper front page, image-led, with a giant masthead, short headline, captions and a little body copy, output as a 2400x3200 PNG. Use when the user sends photos and asks to put them on a newspaper front page, make a news headline, tabloid cover, front page mockup, or "上头条" / "报纸头版" style image. Supports 1 to 4 photos.
 agent_created: true
 ---
@@ -36,7 +36,7 @@ Do not generate the page with an image model. Image models produce pseudo-text t
 
 ## Copy limits
 
-Exceeding these crowds the grid; the layout has no overflow handling.
+The grid is designed around these counts. Running long crowds the columns; the layout has no overflow handling.
 
 | Element | Limit |
 |---|---|
@@ -48,6 +48,19 @@ Exceeding these crowds the grid; the layout has no overflow handling.
 | Briefs | 3 items, 5-word heading, 15-word text |
 
 A single body paragraph renders in one column; two or more render in two columns. When both body and briefs are omitted, the headline is enlarged automatically (84 for one photo, 72 for several) so the copy half does not collapse. Do not invent filler copy to reach the target ratio.
+
+## Input checks
+
+The renderer validates the job before touching the browser and refuses it when:
+
+- `headline` is missing or blank
+- `photos` is not 1–4 items, or any item has no `src`
+- `body` exceeds 3 paragraphs, or `briefs` exceeds 3 items
+- any copy field contains Chinese characters
+
+Messages are printed in Chinese with the field name and the actual count, then the process exits non-zero. A rejected job never produces an image, so a half-rendered page cannot reach the user.
+
+Chinese is rejected on purpose: the layout is English-only, and Chinese text falls back to uncondensed system faces with broken justification. Chinese typesetting is in development and will ship in a later version — say so plainly when a user asks for it instead of generating a degraded page.
 
 ## Rules
 
